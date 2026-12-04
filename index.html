@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Star Catcher</title>
+<style>
+/*
+VOICE: a playful arcade cabinet, bright and friendly
+IDEA: the game's own sky-blue title screen, the loader is the cabinet booting up
+PICTURE: the running game itself, edge to edge
+COLOUR and TYPE: Kenney sky #5fcde4, ink #1d2b53, star yellow #ffd23f; Fredoka for the boot screen
+LAYOUT: full-window canvas; centred boot card with a progress bar until the game is up
+*/
+:root{color-scheme:light dark;--sky:#5fcde4;--ink:#1d2b53;--star:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--sky);overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+body{font:16px/1.5 "Fredoka",system-ui,sans-serif;color:var(--ink)}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;background:var(--sky);outline:none}
+#boot{position:fixed;inset:0;display:grid;place-items:center;padding:24px;
+  background:radial-gradient(120% 80% at 50% 0%,#9be5f4 0%,var(--sky) 55%,#3aa9c8 100%);transition:opacity .5s}
+#boot.gone{opacity:0;pointer-events:none}
+.card{width:min(420px,100%);text-align:center}
+.star{width:96px;height:96px;margin:0 auto 12px;animation:bob 1.6s ease-in-out infinite}
+h1{margin:0 0 4px;font-size:clamp(34px,7vw,48px);line-height:1.05;font-weight:700;color:#fff;
+  text-shadow:0 3px 0 var(--ink),0 -2px 0 var(--ink),3px 0 0 var(--ink),-3px 0 0 var(--ink)}
+p{margin:0 0 20px;font-size:17px}
+.bar{height:22px;border:3px solid var(--ink);border-radius:14px;background:#fff;overflow:hidden}
+.fill{height:100%;width:0;background:var(--star);border-right:3px solid var(--ink);transition:width .2s}
+.pct{margin-top:8px;font-size:15px;font-variant-numeric:tabular-nums}
+.err{display:none;margin-top:16px;padding:12px 14px;border:3px solid var(--ink);border-radius:12px;background:#fff;text-align:left;font-size:14px;overflow-wrap:anywhere}
+.err.on{display:block}
+.help{margin-top:18px;font-size:14px;opacity:.85}
+@keyframes bob{50%{transform:translateY(-8px) rotate(8deg)}}
+@media (prefers-reduced-motion:reduce){.star{animation:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<canvas id="c" tabindex="-1"></canvas>
+<div id="boot">
+  <div class="card">
+    <svg class="star" viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M50 6l12.6 27.4 29.9 3.3-22.3 20.2 6.2 29.4L50 71.3 23.6 86.3l6.2-29.4L7.5 36.7l29.9-3.3z"
+        fill="#ffd23f" stroke="#1d2b53" stroke-width="6" stroke-linejoin="round"/>
+      <circle cx="41" cy="48" r="4" fill="#1d2b53"/><circle cx="59" cy="48" r="4" fill="#1d2b53"/>
+    </svg>
+    <h1>Star Catcher</h1>
+    <p>게임을 불러오는 중…</p>
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <div class="pct" id="pct">0%</div>
+    <div class="err" id="err"></div>
+    <div class="help">PC: ←/→ 또는 A/D 이동 · Enter 시작<br>휴대폰: 가로로 돌리고 화면을 누른 쪽으로 달립니다</div>
+  </div>
+</div>
+<script>
+{
+  const B = "Build/WebGL";
+  const fill = document.getElementById("fill"), pct = document.getElementById("pct");
+  const boot = document.getElementById("boot"), err = document.getElementById("err");
+  const canvas = document.getElementById("c");
+  const showError = (m) => { err.textContent = "불러오지 못했습니다: " + m; err.classList.add("on"); };
+  const s = document.createElement("script");
+  s.src = B + ".loader.js";
+  s.onerror = () => showError("loader.js");
+  s.onload = () => {
+    createUnityInstance(canvas, {
+      dataUrl: B + ".data.unityweb",
+      frameworkUrl: B + ".framework.js.unityweb",
+      codeUrl: B + ".wasm.unityweb",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "UnityTestLab",
+      productName: "Star Catcher",
+      productVersion: "1.0",
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+      showBanner: (msg, type) => { if (type === "error") showError(msg); }
+    }, (p) => {
+      const v = Math.round(p * 100);
+      fill.style.width = v + "%"; pct.textContent = v + "%";
+    }).then(() => {
+      boot.classList.add("gone");
+      canvas.focus();
+    }).catch((e) => showError(e && e.message ? e.message : String(e)));
+  };
+  document.body.appendChild(s);
+  canvas.addEventListener("pointerdown", () => canvas.focus());
+}
+</script>
+</body>
+</html>
