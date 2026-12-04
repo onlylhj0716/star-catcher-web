@@ -57,18 +57,19 @@ p{margin:0 0 20px;font-size:17px}
 <script>
 {
   const B = "Build/WebGL";
+  const V = "?v=20261204b"; // bump on every deploy so browsers fetch the new build
   const fill = document.getElementById("fill"), pct = document.getElementById("pct");
   const boot = document.getElementById("boot"), err = document.getElementById("err");
   const canvas = document.getElementById("c");
   const showError = (m) => { err.textContent = "불러오지 못했습니다: " + m; err.classList.add("on"); };
   const s = document.createElement("script");
-  s.src = B + ".loader.js";
+  s.src = B + ".loader.js" + V;
   s.onerror = () => showError("loader.js");
   s.onload = () => {
     createUnityInstance(canvas, {
-      dataUrl: B + ".data.unityweb",
-      frameworkUrl: B + ".framework.js.unityweb",
-      codeUrl: B + ".wasm.unityweb",
+      dataUrl: B + ".data.unityweb" + V,
+      frameworkUrl: B + ".framework.js.unityweb" + V,
+      codeUrl: B + ".wasm.unityweb" + V,
       streamingAssetsUrl: "StreamingAssets",
       companyName: "UnityTestLab",
       productName: "Star Catcher",
